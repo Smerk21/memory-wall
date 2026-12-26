@@ -26,7 +26,7 @@ Restart the app, attach the videos and ask for a memory wall reel. Codex and Cur
 
 ## The song
 
-You don't need to add one. The reel is timed to the trend sound by default, and comes out silent: add the sound in Instagram from the [original reel](https://www.instagram.com/reel/DhVUGjphd0P/) and start it from the very beginning. The audio is not in this repo because it belongs to its creator.
+You don't need to add one. The reel is timed to the trend sound by default, and comes out silent: open [this audio](https://www.instagram.com/reels/audio/1338847798295413/) in Instagram, tap "Use audio", add your video and start it from the very beginning. The audio is not in this repo because it belongs to its creator.
 
 Want another song? Attach it, and the cuts follow that one instead.
 
