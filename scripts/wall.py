@@ -13,6 +13,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 C = os.path.expanduser('~/.cache/memory-wall'); FPS = 24
 VID = ('.mp4', '.mov', '.m4v', '.mkv', '.webm', '.avi'); PIC = ('.jpg', '.jpeg', '.png', '.heic', '.webp')
 TAG = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
+# Beat times of the trend sound this look comes from, so a reel fits it without the audio file. The audio itself is not included.
+TREND = dict(color=1.333, thanks=3.82, switch=9.32, end=13.37, onsets=[.09, .21, .3, .46, .59, .72, .81, .97, 1.22, 3.82, 3.94, 4.04, 4.54, 4.82, 4.97, 9.32, 9.39])
+OWN = os.path.expanduser('~/.config/memory-wall/trend-sound')     # someone's own private copy of it, if they have one
 def die(m): raise SystemExit('STOP: '+m)
 def run(cmd, **k):
     r = subprocess.run(cmd, capture_output=True, cwd=C, **k)
@@ -175,7 +178,8 @@ def shot_sheet(job, c):
 def cmd_new(a):
     job = os.path.abspath(os.path.expanduser(a.job)); ex = lambda f: os.path.abspath(os.path.expanduser(f)) if f else None
     if os.path.exists(job+'/project.json') and not a.force: die(f'{job} already has a project. Edit project.json, or pass --force to start over')
-    hero, music, empty = ex(a.hero), ex(a.music), ex(a.empty); L = []
+    hero, music, empty = ex(a.hero), ex(a.music), ex(a.empty); L = []; trend = not music
+    if trend: music = next((f for f in sorted(glob.glob(OWN+'.*'))), None)
     for f in map(ex, a.clips): L += sorted(glob.glob(glob.escape(f)+'/*')) if os.path.isdir(f) else [f]
     L = [f for f in dict.fromkeys(L) if f.lower().endswith(VID+PIC) and f not in (hero, empty)]
     for f in [hero, music, empty, *L]:
@@ -186,8 +190,8 @@ def cmd_new(a):
     tmp = job+'/work/tmp'; H = probe(hero); clips = {f'c{k+1:02d}': probe(f) for k, f in enumerate(L)}
     c = dict(out=job+'/memory-wall.mp4', text=dict(top1=a.top1, big1=a.big1, top2=a.top2, big2=a.big2), font=None, music=dict(file=music, start=0.), timing={},
              hero=dict(H, seated=None, arms_open=None, empty=None, exclude=[], brightness=1.0, zoom=1.0), clips=clips, shots=[], pins={})
-    if music: on, ln = onsets(music); c['timing'] = timing(on, ln, 0.); print(f'song: {ln:.1f} s, sounds at (time, strength):', ' '.join(f'{t}/{s}' for t, s in on if t < 20))
-    else: c['timing'] = dict(comp.TEMPLATE, onsets=[]); print('NOTE: no music given')
+    if trend: c['timing'] = dict(TREND); print('song: the trend sound,', 'using your own copy of it' if music else 'timing only. The video will have no sound; add the sound in Instagram')
+    elif music: on, ln = onsets(music); c['timing'] = timing(on, ln, 0.); print(f'song: {ln:.1f} s, sounds at (time, strength):', ' '.join(f'{t}/{s}' for t, s in on if t < 20))
     print('timing:', {k: v for k, v in c['timing'].items() if k != 'onsets'})
     with ThreadPoolExecutor(4) as x: j = {k: x.submit(small, job, k, i) for k, i in dict(clips, hero=H).items()}; S = {k: v.result() for k, v in j.items()}
     with ThreadPoolExecutor(2) as x:
@@ -342,8 +346,9 @@ def sound(job, P):
         e = run(['ffmpeg', '-nostdin', '-hide_banner', '-ss', str(m.get('start', 0)), '-t', str(d), '-i', m['file'], '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-']).stderr.decode()
         I = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1]); pk = float((re.findall(r'Peak:\s+(-?[\d.]+) dBFS', e) or ['0'])[-1]); g = min(-14-I, -1-pk)
         ff('-ss', m.get('start', 0), '-t', d, '-i', m['file'], '-vn', '-af', f'volume={g:.2f}dB,aresample=48000,{end}', '-ac', 2, '-c:a', 'aac', '-b:a', '256k', out); return out
-    S = os.path.expanduser(P.c.get('sfx') or '~/ashai/reel-style-kit/brand/sfx'); add = [(f, t, s, l, v) for f, t, s, l, v in (('fortextshowcase.mp3', P.warp(.33), .19, .5, .4), ('transition.mp3', P.t['color'], 0, 1.9, .5), ('fortextshowcase.mp3', P.t['thanks'], .19, .5, .5), ('keyboard.mp3', P.t['switch'], .44, .35, .6)) if os.path.exists(f'{S}/{f}')]
-    if not add: print('WARNING: no music and no sound effects: the video is silent'); return None
+    if not P.c.get('sfx'): print('NOTE: no sound in the file. It is timed to the trend sound: add that in Instagram, starting from its very beginning'); return None
+    S = os.path.expanduser(P.c['sfx']); add = [(f, t, s, l, v) for f, t, s, l, v in (('fortextshowcase.mp3', P.warp(.33), .19, .5, .4), ('transition.mp3', P.t['color'], 0, 1.9, .5), ('fortextshowcase.mp3', P.t['thanks'], .19, .5, .5), ('keyboard.mp3', P.t['switch'], .44, .35, .6)) if os.path.exists(f'{S}/{f}')]
+    if not add: print('WARNING: no known sound effects in that folder: the video is silent'); return None
     i = []; g = ''
     for k, (f, t, s, l, v) in enumerate(add): i += ['-i', f'{S}/{f}']; g += f'[{k}:a]atrim={s}:{s+l},asetpts=PTS-STARTPTS,volume={v},aformat=channel_layouts=stereo:sample_rates=48000,adelay={int(t*1000)}:all=1[a{k}];'
     ff(*i, '-filter_complex', g+''.join(f'[a{k}]' for k in range(len(add)))+f'amix={len(add)}:normalize=0,{end}[o]', '-map', '[o]', '-c:a', 'aac', '-b:a', '256k', out); print('NOTE: no music, only a few sound effects'); return out

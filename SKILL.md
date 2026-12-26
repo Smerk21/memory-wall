@@ -1,6 +1,6 @@
 ---
 name: memory-wall
-description: Edits a square 1:1 "3D memory wall" recap reel from one hero video (a person filmed from behind, sitting in a room) plus 10-20 different clips and a song. The clips float in 3D around and behind the person, the opening is black and white with a white silhouette flash, and big text changes on the beat, such as "Thank you 2026" to "Hello 2027". Use whenever the user wants a year recap, memory wall, floating clips, photo dump, birthday, trip, wedding, farewell or "goodbye 2026 / hello 2027" reel, or uploads a hero video together with a bunch of clips and asks for an edit, even if they don't name the style. Square only, Mac only. Not for talking-head edits, subtitles or vertical 9:16 videos.
+description: Edits a square 1:1 "3D memory wall" recap reel from one hero video (a person filmed from behind, sitting in a room) plus 10-20 different clips, timed to a trend sound (built in) or the user's own song. The clips float in 3D around and behind the person, the opening is black and white with a white silhouette flash, and big text changes on the beat, such as "Thank you 2026" to "Hello 2027". Use whenever the user wants a year recap, memory wall, floating clips, photo dump, birthday, trip, wedding, farewell or "goodbye 2026 / hello 2027" reel, or uploads a hero video together with a bunch of clips and asks for an edit, even if they don't name the style. Square only, Mac only. Not for talking-head edits, subtitles or vertical 9:16 videos.
 ---
 
 # Memory wall reel (square 1:1)
@@ -13,9 +13,10 @@ The person is usually a creator, not a coder. Talk in short plain sentences and 
 
 ## 1. Get the files
 
-Needed: the hero video, 10-20 clips (photos work too), a song, and the words. Use what they already gave. Ask once, in one message, only for what is missing:
+Needed: the hero video, 10-20 clips (photos work too), and the words. A song is optional. Use what they already gave. Ask once, in one message, only for what is missing:
 
-- **No song:** ask for one before editing, because every cut lands on its sounds. A video file with the song in it is fine. If they don't have one, go ahead; the reel will have no music.
+- **No song given:** don't ask for one. Leave out `--music`: the reel is then timed to the trend sound this look comes from, whose beat times are built in. The audio itself is not included because it belongs to its creator, so the video is silent unless this Mac has a private copy (the command says which). If it is silent, tell the user how to finish: post it as a Reel in Instagram, open the [original reel](https://www.instagram.com/reel/DhVUGjphd0P/), use its audio, and start it from the very beginning so the beats line up.
+- **Their own song:** pass it with `--music` and every cut follows its sounds. A video file with the song in it is fine too.
 - **No words given:** use "Thank you 2026" and "Hello 2027" with the years that fit today's date, and tell them.
 - **Haven't filmed the hero yet:** give them this. Phone on a tripod, wide shot, don't move it. Film the empty room for 5 seconds. Walk in, sit down with your back to the camera, stay still for 6 seconds. Raise both arms in a big stretch, hold for 2-3 seconds, open them wide and let them drop, then stay still for 5 seconds. A lamp or a screen in the background looks great. All in one recording.
 
@@ -26,7 +27,7 @@ The empty room can also be a separate video from the same spot (`--empty`). With
 Use a new folder in the user's working folder. Clips can be files, folders or both.
 
 ```bash
-scripts/wall new <job folder> --hero <video> --clips <files or folder> --music <song> --top1 "Thank you" --big1 2026 --top2 "Hello" --big2 2027
+scripts/wall new <job folder> --hero <video> --clips <files or folder> [--music <song>] --top1 "Thank you" --big1 2026 --top2 "Hello" --big2 2027
 ```
 
 The first run prepares its own tools and can take a few minutes. After that this step takes about half a minute.

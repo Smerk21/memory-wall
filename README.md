@@ -1,6 +1,6 @@
 # memory-wall
 
-An agent skill that edits a square (1:1) "3D memory wall" recap reel. Give it one hero video filmed from behind, 10-20 clips or photos, and a song. The clips float around the person, and the text changes on the beat ("Thank you 2026" to "Hello 2027").
+An agent skill that edits a square (1:1) "3D memory wall" recap reel. Give it one hero video filmed from behind and 10-20 clips or photos. The clips float around the person, and the text changes on the beat ("Thank you 2026" to "Hello 2027").
 
 ## Needs
 
@@ -23,6 +23,12 @@ git clone https://github.com/Smerk21/memory-wall.git ~/.agents/skills/memory-wal
 ```
 
 Restart the app, attach the videos and ask for a memory wall reel. Codex and Cursor may ask you to approve commands, because the skill uses the Mac's video chip and a cache folder in your home folder.
+
+## The song
+
+You don't need to add one. The reel is timed to the trend sound by default, and comes out silent: add the sound in Instagram from the [original reel](https://www.instagram.com/reel/DhVUGjphd0P/) and start it from the very beginning. The audio is not in this repo because it belongs to its creator.
+
+Want another song? Attach it, and the cuts follow that one instead.
 
 ## Filming the hero video
 
