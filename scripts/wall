@@ -1,0 +1,19 @@
+#!/bin/bash
+# Runs the engine; the first run prepares its own Python and cut-out tool in ~/.cache/memory-wall
+set -e
+D="$(cd "$(dirname "$0")" && pwd)"; C="$HOME/.cache/memory-wall"; mkdir -p "$C"
+[ "$(uname)" = Darwin ] || { echo "This skill needs a Mac (it uses Apple's built-in person cut-out)."; exit 1; }
+command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo "ffmpeg is missing. Install it with: brew install ffmpeg"; exit 1; }
+if ! "$C/venv/bin/python" -c "import cv2,numpy,skia" 2>/dev/null; then
+  echo "First run: preparing Python packages (numpy, opencv, skia)..."
+  P="numpy>=2 opencv-python-headless skia-python"
+  if command -v uv >/dev/null; then
+    [ -x "$C/venv/bin/python" ] || uv venv -q --python 3.12 "$C/venv"
+    uv pip install -q --offline --python "$C/venv/bin/python" $P 2>/dev/null || uv pip install -q --python "$C/venv/bin/python" $P
+  else python3 -m venv "$C/venv"; "$C/venv/bin/pip" install -q $P; fi
+fi
+if [ ! -x "$C/matte" ] || [ "$D/matte.swift" -nt "$C/matte" ]; then
+  command -v swiftc >/dev/null || { echo "Apple's command line tools are missing. Install them with: xcode-select --install"; exit 1; }
+  echo "Building the cut-out tool..."; swiftc -O -suppress-warnings "$D/matte.swift" -o "$C/matte"
+fi
+exec "$C/venv/bin/python" "$D/wall.py" "$@"
